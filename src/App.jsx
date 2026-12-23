@@ -7225,10 +7225,14 @@ function DashboardApp({ onLogout }) {
     if (!evaluacionData) return [];
     return decodeColumnarDataset(evaluacionData.periodos_unidad).filter(r => r.periodo === periodoEval && (!entidadEval || claveEntidadComparacion(r.entidad) === claveEntidadComparacion(entidadEval)) && (!unidad || Number(r.cvo) === Number(unidad))).sort((a,b) => a.entidad.localeCompare(b.entidad,'es') || a.unidad.localeCompare(b.unidad,'es'));
   }, [evaluacionData, periodoEval, entidadEval, unidad]);
-  const barrasEval = filasEval.map(r => ({...r, unidad_id:r.cvo,
-    coberturaPP: entidadEval ? r.aporte_cobertura_pp : indicadorOficialEvaluacion?.unidades_evaluables > 0 ? 100*r.unidades_cumplen/indicadorOficialEvaluacion.unidades_evaluables : null,
-    consistenciaPP: entidadEval ? r.aporte_consistencia_pp : indicadorOficialEvaluacion?.esperados > 0 ? 100*r.oportunos_evaluables/indicadorOficialEvaluacion.esperados : null,
-    calidadPP: entidadEval ? r.aporte_calidad_pp : indicadorOficialEvaluacion?.esperados > 0 ? 100*r.limpios_evaluables/indicadorOficialEvaluacion.esperados : null
+  const porcentajeUnidad = (numerador, denominador) =>
+    numerador != null && denominador != null &&
+    Number.isFinite(Number(numerador)) && Number(denominador) > 0
+      ? 100 * Number(numerador) / Number(denominador) : null;
+  const barrasEval = filasEval.map(r => ({...r, unidad_id: r.cvo,
+    cumplimientoMeta: porcentajeUnidad(r.limpios_evaluables, r.esperados),
+    consistenciaIndividual: porcentajeUnidad(r.oportunos_evaluables, r.esperados),
+    calidadIndividual: porcentajeUnidad(r.limpios_evaluables, r.esperados)
   }));
   const columnasEval = [['Entidad','entidad'],['Establecimiento de salud','unidad'],['Cuestionarios registrados','registrados'],['Cuestionarios sin inconsistencias','limpios'],['Cuestionarios esperados','esperados'],['Cuestionarios capturados oportunamente','oportunos']];
   const descargarEvaluacion = () => {
@@ -8847,26 +8851,28 @@ function DashboardApp({ onLogout }) {
 
                       <div className="evaluation-charts-panel">
                         <div className="evaluation-real-chart">
-                          <h3>Aportación a la cobertura {entidadEval ? "estatal" : "nacional"} (pp)</h3>
+                          <h3>Porcentaje de cumplimiento de meta por unidad centinela</h3>
 
                           <EvaluationUnitBars
                             items={
                               barrasEval
                             }
-                            field="coberturaPP"
+                            field="cumplimientoMeta"
+                            suffix=" %"
                             color="#701039"
                             emptyMessage="Sin información evaluable para la selección."
                           />
                         </div>
 
                         <div className="evaluation-real-chart">
-                          <h3>Aportación a la consistencia {entidadEval ? "estatal" : "nacional"} (pp)</h3>
+                          <h3>Porcentaje de cuestionarios capturados con oportunidad por unidad centinela</h3>
 
                           <EvaluationUnitBars
                             items={
                               barrasEval
                             }
-                            field="consistenciaPP"
+                            field="consistenciaIndividual"
+                            suffix=" %"
                             color="#b38c2e"
                             emptyMessage={
                               mes && !mesSeleccionadoEsEvaluable
@@ -8877,13 +8883,14 @@ function DashboardApp({ onLogout }) {
                         </div>
 
                         <div className="evaluation-real-chart">
-                          <h3>Aportación a la calidad {entidadEval ? "estatal" : "nacional"} (pp)</h3>
+                          <h3>Porcentaje de cuestionarios con calidad por unidad centinela</h3>
 
                           <EvaluationUnitBars
                             items={
                               barrasEval
                             }
-                            field="calidadPP"
+                            field="calidadIndividual"
+                            suffix=" %"
                             color="#8d8d8d"
                             emptyMessage="Sin información evaluable para la selección."
                           />
@@ -8891,7 +8898,7 @@ function DashboardApp({ onLogout }) {
                       </div>
 
                     </div>
-                    <p className="eval9-note">Las barras muestran aportaciones en puntos porcentuales al indicador {entidadEval ? "estatal" : "nacional"}. La suma de todas las unidades del ámbito reproduce el indicador; al seleccionar una unidad se muestra únicamente su aporte.</p>
+                    <p className="eval9-note">Las barras muestran porcentajes operativos por unidad centinela, calculados respecto de su propia meta. El cumplimiento de meta y la calidad utilizan cuestionarios sin inconsistencias; la consistencia utiliza cuestionarios oportunos. Las tarjetas conservan los indicadores estatales o el consolidado nacional. Los porcentajes pueden superar el 100%.</p>
                     <p className="eval9-note">*Calificación global: puntaje obtenido a partir de la ponderación de los tres indicadores: cobertura 20%, consistencia 30% y calidad 50%, de acuerdo con lo establecido en el Manual de Procedimientos Estandarizados para la Vigilancia Epidemiológica de las Patologías Bucales.</p>
                   </div>
                   <section style={{background:'#fff',padding:20,marginTop:18,borderRadius:12}}>
