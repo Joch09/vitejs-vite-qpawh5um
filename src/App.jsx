@@ -1,3 +1,4 @@
+import * as XLSX from 'xlsx';
 import { useEffect, useMemo, useState } from 'react';
 import {
   CircleMarker,
@@ -1326,9 +1327,10 @@ function EvaluationUnitBars({
   field,
   color,
   emptyMessage = 'Sin información evaluable para la selección.',
+  suffix = ' pp',
 }) {
   const validItems = items.filter((item) =>
-    Number.isFinite(Number(item[field]))
+    item[field] != null && Number.isFinite(Number(item[field]))
   );
 
   if (validItems.length === 0) {
@@ -1385,7 +1387,7 @@ function EvaluationUnitBars({
             </div>
 
             <strong>
-              {valorRaw.toFixed(1)}%
+              {valorRaw.toFixed(2)}{suffix}
             </strong>
           </div>
         );
@@ -7192,77 +7194,30 @@ function DashboardApp({ onLogout }) {
     unidadesTrimestreFiltradas,
   ]);
 
+  const periodoEval = mes ? `M${String(mes).padStart(2, '0')}` : `A${trimestreIndicadoresActivo}`;
+  const entidadEval = entidad || (unidad ? unidadesCatalogo.find(u => Number(u.unidad_id) === Number(unidad))?.entidad : '') || '';
   const indicadorOficialEvaluacion = useMemo(() => {
-    const rows =
-      evaluacionData?.indicadoresOficialesDecoded || [];
-
-    if (!rows.length) return null;
-
-    const entidadDeUnidad =
-      unidad
-        ? unidadesCatalogo.find(
-            (item) =>
-              Number(item.unidad_id) === Number(unidad)
-          )?.entidad || ''
-        : '';
-
-    const entidadObjetivo =
-      entidad || entidadDeUnidad || 'IMSS-BIENESTAR';
-
-    const claveObjetivo =
-      claveEntidadComparacion(entidadObjetivo);
-
-    const trimestreObjetivo =
-      Number(trimestreIndicadoresActivo);
-
-    const encontrado = rows.find(
-      (item) =>
-        Number(item.trimestre) ===
-          trimestreObjetivo &&
-        claveEntidadComparacion(item.entidad) ===
-          claveObjetivo
-    );
-
-    return encontrado || null;
-  }, [
-    evaluacionData,
-    trimestreIndicadoresActivo,
-    entidad,
-    unidad,
-    unidadesCatalogo,
-  ]);
-
-  const ponderadoOficialEvaluacion = useMemo(() => {
-    if (!indicadorOficialEvaluacion) return null;
-
-    const ponderadoJson =
-      Number(indicadorOficialEvaluacion.ponderado);
-
-    if (Number.isFinite(ponderadoJson)) {
-      return ponderadoJson;
-    }
-
-    const cobertura =
-      Number(indicadorOficialEvaluacion.cobertura);
-    const consistencia =
-      Number(indicadorOficialEvaluacion.consistencia);
-    const calidad =
-      Number(indicadorOficialEvaluacion.calidad);
-
-    if (
-      !Number.isFinite(cobertura) ||
-      !Number.isFinite(consistencia) ||
-      !Number.isFinite(calidad)
-    ) {
-      return null;
-    }
-
-    return (
-      Math.min(100, cobertura) * 0.2 +
-      Math.min(100, consistencia) * 0.3 +
-      Math.min(100, calidad) * 0.5
-    );
-  }, [indicadorOficialEvaluacion]);
+    if (!evaluacionData) return null;
+    const rows = decodeColumnarDataset(entidadEval ? evaluacionData.periodos_entidad : evaluacionData.periodos_nacional);
+    return rows.find(r => r.periodo === periodoEval && (!entidadEval || claveEntidadComparacion(r.entidad) === claveEntidadComparacion(entidadEval))) || null;
+  }, [evaluacionData, periodoEval, entidadEval]);
+  const ponderadoOficialEvaluacion = indicadorOficialEvaluacion?.evaluacion ?? null;
+  const filasEval = useMemo(() => {
+    if (!evaluacionData) return [];
+    return decodeColumnarDataset(evaluacionData.periodos_unidad).filter(r => r.periodo === periodoEval && (!entidadEval || claveEntidadComparacion(r.entidad) === claveEntidadComparacion(entidadEval)) && (!unidad || Number(r.cvo) === Number(unidad))).sort((a,b) => a.entidad.localeCompare(b.entidad,'es') || a.unidad.localeCompare(b.unidad,'es'));
+  }, [evaluacionData, periodoEval, entidadEval, unidad]);
+  const barrasEval = filasEval.map(r => ({...r, unidad_id:r.cvo,
+    coberturaPP: entidadEval ? r.aporte_cobertura_pp : indicadorOficialEvaluacion?.unidades_evaluables > 0 ? 100*r.unidades_cumplen/indicadorOficialEvaluacion.unidades_evaluables : null,
+    consistenciaPP: entidadEval ? r.aporte_consistencia_pp : indicadorOficialEvaluacion?.esperados > 0 ? 100*r.oportunos_evaluables/indicadorOficialEvaluacion.esperados : null,
+    calidadPP: entidadEval ? r.aporte_calidad_pp : indicadorOficialEvaluacion?.esperados > 0 ? 100*r.limpios_evaluables/indicadorOficialEvaluacion.esperados : null
+  }));
+  const columnasEval = [['Entidad','entidad'],['Establecimiento de salud','unidad'],['Cuestionarios registrados','registrados'],['Cuestionarios sin inconsistencias','limpios'],['Cuestionarios esperados','esperados'],['Cuestionarios capturados oportunamente','oportunos']];
+  const descargarEvaluacion = () => {
+    const hoja = XLSX.utils.aoa_to_sheet([columnasEval.map(c=>c[0]), ...filasEval.map(r=>columnasEval.map(c=>r[c[1]] ?? null))]);
+    hoja['!cols'] = [24,55,24,30,24,32].map(wch=>({wch}));
+    const libro = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(libro,hoja,'Evaluación');
+    XLSX.writeFile(libro,`SIVEPAB_Evaluacion_${periodoEval}.xlsx`);
+  };
 
   const cambiarMes = (event) => {
     const valor = event.target.value;
@@ -8772,20 +8727,20 @@ function DashboardApp({ onLogout }) {
                     setUnidad={setUnidad}
                     limpiarFiltros={limpiarFiltros}
                     cuestionariosRegistrados={
-                      indicadoresEvaluacion.registrados
+                      filasEval.reduce((total,r)=>total+Number(r.registrados || 0),0)
                     }
                     cuestionariosSinInconsistencias={
-                      indicadoresEvaluacion.sinInconsistencias
+                      filasEval.reduce((total,r)=>total+Number(r.limpios || 0),0)
                     }
                     formatosEsperados={
-                      indicadoresEvaluacion.formatosEsperados
+                      filasEval.reduce((total,r)=>total+Number(r.esperados || 0),0)
                     }
                   />
 
                   <div className="evaluation-content-card final-evaluation-card eval9-card">
                     <div className="evaluation-main-grid">
                       <div className="evaluation-indicators-panel eval9-panel">
-                        <div className="evaluation-indicators-title">Indicadores</div>
+                        <div className="evaluation-indicators-title">{entidadEval ? `Indicadores estatales · ${entidadEval}` : "Indicadores nacionales"}</div>
                         <div className="eval9-stack">
                           {[
                             ['Cobertura', 'cobertura', 'eval-wine', 'De las unidades centinela alcanzaron al menos el 50% de su meta de cuestionarios.'],
@@ -8806,26 +8761,26 @@ function DashboardApp({ onLogout }) {
 
                       <div className="evaluation-charts-panel">
                         <div className="evaluation-real-chart">
-                          <h3>Porcentaje de cumplimiento de meta por unidad centinela</h3>
+                          <h3>Aportación a la cobertura {entidadEval ? "estatal" : "nacional"} (pp)</h3>
 
                           <EvaluationUnitBars
                             items={
-                              indicadoresEvaluacion.unidadesResultados
+                              barrasEval
                             }
-                            field="cumplimientoMeta"
+                            field="coberturaPP"
                             color="#701039"
                             emptyMessage="Sin información evaluable para la selección."
                           />
                         </div>
 
                         <div className="evaluation-real-chart">
-                          <h3>Porcentaje de cuestionarios capturados con oportunidad por unidad centinela</h3>
+                          <h3>Aportación a la consistencia {entidadEval ? "estatal" : "nacional"} (pp)</h3>
 
                           <EvaluationUnitBars
                             items={
-                              indicadoresEvaluacion.unidadesResultados
+                              barrasEval
                             }
-                            field="consistencia"
+                            field="consistenciaPP"
                             color="#b38c2e"
                             emptyMessage={
                               mes && !mesSeleccionadoEsEvaluable
@@ -8836,13 +8791,13 @@ function DashboardApp({ onLogout }) {
                         </div>
 
                         <div className="evaluation-real-chart">
-                          <h3>Porcentaje de cuestionarios con calidad por unidad centinela</h3>
+                          <h3>Aportación a la calidad {entidadEval ? "estatal" : "nacional"} (pp)</h3>
 
                           <EvaluationUnitBars
                             items={
-                              indicadoresEvaluacion.unidadesResultados
+                              barrasEval
                             }
-                            field="calidad"
+                            field="calidadPP"
                             color="#8d8d8d"
                             emptyMessage="Sin información evaluable para la selección."
                           />
@@ -8850,8 +8805,14 @@ function DashboardApp({ onLogout }) {
                       </div>
 
                     </div>
+                    <p className="eval9-note">Las barras muestran aportaciones en puntos porcentuales al indicador {entidadEval ? "estatal" : "nacional"}. La suma de todas las unidades del ámbito reproduce el indicador; al seleccionar una unidad se muestra únicamente su aporte.</p>
                     <p className="eval9-note">*Calificación global: puntaje obtenido a partir de la ponderación de los tres indicadores: cobertura 20%, consistencia 30% y calidad 50%, de acuerdo con lo establecido en el Manual de Procedimientos Estandarizados para la Vigilancia Epidemiológica de las Patologías Bucales.</p>
                   </div>
+                  <section style={{background:'#fff',padding:20,marginTop:18,borderRadius:12}}>
+                    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}><h3>Cuestionarios por establecimiento de salud</h3><button type="button" disabled={!filasEval.length} onClick={descargarEvaluacion} style={{background:'#17483e',color:'#fff',padding:'10px 18px',border:0,borderRadius:6,cursor:'pointer'}}>Descargar Excel</button></div>
+                    <p>{entidadEval || 'Todas las entidades'} · {periodoEval.startsWith('M') ? `Mes ${Number(mes)}` : `Trimestre ${trimestreIndicadoresActivo} acumulado`} · {filasEval.length} establecimientos</p>
+                    <div style={{overflow:'auto',maxHeight:420}}><table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}><thead><tr>{columnasEval.map(([label,key])=><th key={key} style={{position:'sticky',top:0,background:'#17483e',color:'#fff',padding:10,textAlign:'left'}}>{label}</th>)}</tr></thead><tbody>{filasEval.map((r,i)=><tr key={r.cvo} style={{background:i%2?'#f2f5f4':'#fff'}}>{columnasEval.map(([label,key],j)=><td key={key} style={{padding:9,borderBottom:'1px solid #ddd',textAlign:j<2?'left':'right'}}>{j<2?r[key]:r[key]==null?'NA':Number(r[key]).toLocaleString('es-MX')}</td>)}</tr>)}</tbody></table></div>
+                  </section>
 
                 </>
               )}
