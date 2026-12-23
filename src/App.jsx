@@ -7900,14 +7900,14 @@ function DashboardApp({ onLogout }) {
                               !Number.isFinite(
                                 Number(indicadoresCaries.edentTotalPct)
                               )
-                                ? '—'
+                                ? 'NA'
                                 : formatoPorcentaje(
                                     Number(indicadoresCaries.edentTotalPct),
                                     1
                                   )}
                             </strong>
                             <span>
-                              de los usuarios presentan edentulismo total
+                              de los usuarios de 18 años y más presentan edentulismo total
                             </span>
                           </div>
                         </div>
