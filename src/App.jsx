@@ -1154,8 +1154,10 @@ function FilterStrip({
 
         <div className="shared-kpi-label">
           Cuestionarios registrados*
-          <small style={{display: "block", fontSize: "0.7rem", lineHeight: 1.2}}>*Se presenta la información correspondiente a los cuestionarios sin inconsistencias.</small>
         </div>
+        <small style={{ display: 'block', marginTop: '8px', paddingTop: '6px', borderTop: '1px solid #d9ddda', color: '#52615e', fontSize: '0.65rem', fontWeight: 400, lineHeight: 1.4, textAlign: 'left', letterSpacing: 'normal' }}>
+          *Se presenta la información correspondiente a los cuestionarios sin inconsistencias.
+        </small>
       </div>
     </div>
   );
