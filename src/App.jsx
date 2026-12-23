@@ -7601,8 +7601,8 @@ function DashboardApp({ onLogout }) {
             <span>
               Secretaría de Salud. Dirección General de Epidemiología.
               SINAVE. Sistema de Vigilancia Epidemiológica de Patologías
-              Bucales. Cédulas registradas de enero a julio de 2026,
-              corte al 16 de julio de 2026.
+              Bucales. Cédulas registradas de enero a septiembre de 2026,
+              con corte epidemiológico al 30 de septiembre de 2026.
             </span>
           </div>
         </aside>
