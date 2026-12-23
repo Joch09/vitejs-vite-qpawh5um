@@ -44,6 +44,14 @@ const ACCESS_ACCOUNTS = [
     user: 'frida.sanchez',
     passwordSha256: '6d54caea8543895a9aed4638731dfe587bf75a87d74c9405871eeb9799783479',
   },
+  {
+    user: 'estomatologia',
+    passwordSha256: 'b280972ee28f0f7e0de57fe838dc01b3cf5e449656043fb7ab8cab244beb11ec',
+  },
+  {
+    user: 'jonathan.loya',
+    passwordSha256: '7162fccf4dbad5169f12d4f45cf34b04481ba51fd34967c5b86ce20258ba30b8',
+  },
 ];
 
 const ACCESS_SESSION_KEY = 'sivepab_access_v1';
