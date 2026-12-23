@@ -1175,9 +1175,6 @@ function FilterStrip({
         <div className="shared-kpi-label">
           Cuestionarios registrados*
         </div>
-        <small style={{ display: 'block', marginTop: '8px', paddingTop: '6px', borderTop: '1px solid #d9ddda', color: '#52615e', fontSize: '0.65rem', fontWeight: 400, lineHeight: 1.4, textAlign: 'left', letterSpacing: 'normal' }}>
-          *Se presenta la información correspondiente a los cuestionarios sin inconsistencias.
-        </small>
       </div>
     </div>
   );
@@ -8924,6 +8921,11 @@ function DashboardApp({ onLogout }) {
                 posterior.
               </p>
             </section>
+          )}
+          {['inicio', 'caries', 'higiene', 'periodontal', 'otras'].includes(vista) && (
+            <footer style={{ marginTop: '12px', color: '#52615e', fontSize: '0.75rem', fontWeight: 400, lineHeight: 1.4, textAlign: 'left' }}>
+              *Se presenta la información correspondiente a los cuestionarios sin inconsistencias.
+            </footer>
           )}
         </main>
       </div>
