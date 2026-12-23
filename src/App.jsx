@@ -7966,9 +7966,11 @@ function DashboardApp({ onLogout }) {
                                     1
                                   )}
                             </strong>
-                            <span>
-                              reportaron edentulismo total
-                            </span>
+                            {indicadoresCaries.edentTotalPct !== null &&
+                              indicadoresCaries.edentTotalPct !== undefined &&
+                              Number.isFinite(Number(indicadoresCaries.edentTotalPct)) && (
+                                <span>reportaron edentulismo total</span>
+                              )}
                           </div>
                         </div>
                       </div>
