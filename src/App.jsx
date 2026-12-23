@@ -7466,6 +7466,21 @@ function DashboardApp({ onLogout }) {
       }`}
     >
       <style>{AJUSTES_VISUALES_20260817}</style>
+      <style>{`
+.eval9-card .evaluation-main-grid { display:grid !important; grid-template-columns:minmax(0, 40fr) minmax(0, 60fr) !important; gap:24px !important; width:100% !important; align-items:stretch !important; }
+.eval9-card .eval9-panel { height:auto !important; min-height:0 !important; padding:20px !important; gap:16px !important; }
+.eval9-stack { display:grid; grid-template-rows:repeat(3,minmax(110px,1fr)); gap:24px; width:100%; flex:1; }
+.eval9-card .eval9-panel .eval9-score { width:100% !important; min-height:110px !important; height:auto !important; display:grid !important; grid-template-columns:minmax(110px, 36%) minmax(0,1fr); align-items:center !important; gap:14px; padding:16px !important; text-align:left !important; }
+.eval9-number { display:flex; flex-direction:column; align-items:center; gap:8px; color:white; }
+.eval9-card .eval9-number span { font-size:1rem !important; text-transform:none !important; }
+.eval9-card .eval9-number strong { font-size:1.65rem !important; }
+.eval9-score p { color:white; font-size:.84rem; line-height:1.35; font-weight:600; margin:0; }
+.eval9-global { background:linear-gradient(145deg,#31665a,#173f3a); color:white; border-radius:12px; padding:14px 22px; display:flex; flex-direction:column; align-items:center; gap:5px; box-shadow:0 4px 10px #0002; }
+.eval9-global strong { font-size:1.65rem; }
+.eval9-global span { font-weight:700; }
+.eval9-card .evaluation-charts-panel { display:grid !important; grid-template-rows:repeat(3,minmax(0,1fr)); gap:24px !important; padding:55px 0 85px !important; }
+.eval9-note { margin:18px 0 0; padding:12px 4px 0; border-top:1px solid #d6d9d7; color:#52615e; font-size:.8rem; line-height:1.45; }
+`}</style>
       <header className="top-header">
         <div className="top-header-left">
           <img
@@ -8767,49 +8782,25 @@ function DashboardApp({ onLogout }) {
                     }
                   />
 
-                  <div className="evaluation-content-card final-evaluation-card">
+                  <div className="evaluation-content-card final-evaluation-card eval9-card">
                     <div className="evaluation-main-grid">
-                      <div className="evaluation-indicators-panel">
-                        <div className="evaluation-indicators-title">
-                          Indicadores
+                      <div className="evaluation-indicators-panel eval9-panel">
+                        <div className="evaluation-indicators-title">Indicadores</div>
+                        <div className="eval9-stack">
+                          {[
+                            ['Cobertura', 'cobertura', 'eval-wine', 'De las unidades centinela alcanzaron al menos el 50% de su meta de cuestionarios.'],
+                            ['Consistencia', 'consistencia', 'eval-gold', 'De los cuestionarios esperados se capturaron oportunamente en plataforma.'],
+                            ['Calidad', 'calidad', 'eval-gray', 'De los cuestionarios esperados se registraron sin inconsistencias.'],
+                          ].map(([titulo, campo, color, leyenda]) => (
+                            <div key={campo} className={`evaluation-score-card eval9-score ${color}`}>
+                              <div className="eval9-number"><span>{titulo}</span><strong>{indicadorOficialEvaluacion?.[campo] == null ? 'NA' : formatoPorcentaje(Number(indicadorOficialEvaluacion[campo]), 1)}</strong></div>
+                              <p>{leyenda}</p>
+                            </div>
+                          ))}
                         </div>
-
-                        <div className="evaluation-indicators-stack">
-                          <div className="evaluation-score-card eval-wine">
-                            <strong>
-                              {formatoPorcentaje(
-                                Number(
-                                  indicadorOficialEvaluacion?.cobertura
-                                ),
-                                1
-                              )}
-                            </strong>
-                            <span>COBERTURA</span>
-                          </div>
-
-                          <div className="evaluation-score-card eval-gold">
-                            <strong>
-                              {formatoPorcentaje(
-                                Number(
-                                  indicadorOficialEvaluacion?.consistencia
-                                ),
-                                1
-                              )}
-                            </strong>
-                            <span>CONSISTENCIA</span>
-                          </div>
-
-                          <div className="evaluation-score-card eval-gray">
-                            <strong>
-                              {formatoPorcentaje(
-                                Number(
-                                  indicadorOficialEvaluacion?.calidad
-                                ),
-                                1
-                              )}
-                            </strong>
-                            <span>CALIDAD</span>
-                          </div>
+                        <div className="eval9-global">
+                          <span>Calificación global*</span>
+                          <strong>{ponderadoOficialEvaluacion == null ? 'NA' : formatoPorcentaje(ponderadoOficialEvaluacion, 1)}</strong>
                         </div>
                       </div>
 
@@ -8858,18 +8849,8 @@ function DashboardApp({ onLogout }) {
                         </div>
                       </div>
 
-                      <div className="evaluation-right-column final-evaluation-right">
-                        <div className="evaluation-pending-card">
-                          <strong>
-                            {formatoPorcentaje(
-                              ponderadoOficialEvaluacion,
-                              1
-                            )}
-                          </strong>
-                          <span>Ponderado</span>
-                        </div>
-                      </div>
                     </div>
+                    <p className="eval9-note">*Calificación global: puntaje obtenido a partir de la ponderación de los tres indicadores: cobertura 20%, consistencia 30% y calidad 50%, de acuerdo con lo establecido en el Manual de Procedimientos Estandarizados para la Vigilancia Epidemiológica de las Patologías Bucales.</p>
                   </div>
 
                 </>
