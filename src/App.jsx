@@ -2104,7 +2104,8 @@ const AJUSTES_VISUALES_20260817 = `
   }
 
   .sex-pie .smart-pie-label.inside {
-    font-size: 0.82rem;
+    font-size: 0.68rem;
+    padding: 4px 6px;
   }
 
   .periodontal-pie .smart-pie-label.inside,
