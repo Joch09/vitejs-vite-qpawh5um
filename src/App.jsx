@@ -7941,10 +7941,11 @@ function DashboardApp({ onLogout }) {
                                 1
                               )}
                             </strong>
-                            <span>
-                              de las niñas, niños y adolescentes están libres
-                              de caries dental
-                            </span>
+                            {indicadoresCaries.librePct !== null &&
+                              indicadoresCaries.librePct !== undefined &&
+                              Number.isFinite(Number(indicadoresCaries.librePct)) && (
+                                <span>están libres de caries dental</span>
+                              )}
                           </div>
                         </div>
 
