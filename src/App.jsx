@@ -8223,10 +8223,12 @@ function DashboardApp({ onLogout }) {
                               className="periodontal-pie"
                               style={periodontalPieStyle}
                             >
+                              {indicadoresPeriodontal.N > 0 ? (
                               <PieLabels
                                 segmentos={periodontalSegmentos}
                                 decimales={1}
                               />
+                              ) : <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#52615e', fontWeight: 700 }}>NA</span>}
                             </div>
 
                             <div className="periodontal-inline-legend">
@@ -8261,10 +8263,12 @@ function DashboardApp({ onLogout }) {
                               className="periodontal-probe-pie"
                               style={periodontalSondaPieStyle}
                             >
+                              {indicadoresPeriodontalSonda.N > 0 ? (
                               <PieLabels
                                 segmentos={periodontalSondaSegmentos}
                                 decimales={1}
                               />
+                              ) : <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#52615e', fontWeight: 700 }}>NA</span>}
                             </div>
 
                             <div className="periodontal-inline-legend">
@@ -8290,6 +8294,19 @@ function DashboardApp({ onLogout }) {
                         </div>
                       </div>
                     </div>
+
+                    {kpiSinInconsistencias != null && periodontalData?.coreDecoded && (() => {
+                      const total = Number(kpiSinInconsistencias);
+                      const ipc = Number(indicadoresPeriodontal.N || 0);
+                      const otra = Number(indicadoresPeriodontalSonda.N || 0);
+                      const sinMetodo = total - ipc - otra;
+                      const fmt = (n) => n.toLocaleString('en-US');
+                      return (
+                        <p style={{ margin: '0 0 4px', padding: '8px 12px', borderTop: '1px solid #d8dedb', color: '#52615e', fontSize: '0.78rem', fontWeight: 400, lineHeight: 1.45, textAlign: 'left' }}>
+                          {sinMetodo < 0 ? 'Nota: los denominadores periodontales requieren revisión.' : total === 0 ? 'Nota: no hay cuestionarios para los filtros seleccionados.' : <>Nota: de los {fmt(total)} cuestionarios sin inconsistencias, {fmt(sinMetodo)} ({(100 * sinMetodo / total).toFixed(1)}%) no cuentan con información periodontal válida para ninguno de los dos métodos. Las poblaciones evaluadas son mutuamente excluyentes.</>}
+                        </p>
+                      );
+                    })()}
 
                     <div className="periodontal-epo-section">
                       <h3>
