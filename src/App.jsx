@@ -271,9 +271,9 @@ function LoginScreen({ onLogin }) {
   }
 
   return (
-    <div style={LOGIN_STYLES.page}>
-      <header style={LOGIN_STYLES.header}>
-        <div style={LOGIN_STYLES.headerLeft}>
+    <div className="sivepab-login" style={LOGIN_STYLES.page}>
+      <header className="login-header" style={LOGIN_STYLES.header}>
+        <div className="login-header-left" style={LOGIN_STYLES.headerLeft}>
           <img
             src={logoImssBienestar}
             alt="IMSS Bienestar Servicios Públicos de Salud"
@@ -281,7 +281,7 @@ function LoginScreen({ onLogin }) {
           />
         </div>
 
-        <div style={LOGIN_STYLES.headerRight}>
+        <div className="login-header-right" style={LOGIN_STYLES.headerRight}>
           <img
             src={logoCoordinacion}
             alt="Coordinación de Epidemiología"
@@ -295,8 +295,8 @@ function LoginScreen({ onLogin }) {
         </div>
       </header>
 
-      <main style={LOGIN_STYLES.main}>
-        <form style={LOGIN_STYLES.card} onSubmit={ingresar}>
+      <main className="login-main" style={LOGIN_STYLES.main}>
+        <form className="login-card" style={LOGIN_STYLES.card} onSubmit={ingresar}>
           <div style={LOGIN_STYLES.eyebrow}>ACCESO RESTRINGIDO</div>
           <h2 style={LOGIN_STYLES.title}>
             Sistema de Vigilancia Epidemiológica de Patologías Bucales
@@ -500,6 +500,13 @@ function MapAutoFit({
   entidadSeleccionada,
 }) {
   const map = useMap();
+
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
 
   useEffect(() => {
     if (vistaNacional) {
@@ -7443,6 +7450,73 @@ function DashboardApp({ onLogout }) {
 .eval9-global span { font-weight:700; }
 .eval9-card .evaluation-charts-panel { display:grid !important; grid-template-rows:repeat(3,minmax(0,1fr)); gap:24px !important; padding:55px 0 85px !important; }
 .eval9-note { margin:18px 0 0; padding:12px 4px 0; border-top:1px solid #d6d9d7; color:#52615e; font-size:.8rem; line-height:1.45; }
+/* 07A4 — reglas finales, posteriores a los ajustes históricos. */
+.app, .app-body, .dashboard-content { min-width:0 !important; max-width:100% !important; }
+.dashboard-content { container-type:inline-size; }
+.dashboard-content :is(article,section,.filter-group,.evaluation-real-chart,.evaluation-charts-panel,.evaluation-indicators-panel) { min-width:0 !important; max-width:100% !important; }
+.shared-filter-strip .shared-kpi { display:block !important; }
+.shared-filters .filter-group select, .evaluation-filters .filter-group select { min-width:0 !important; max-width:100% !important; }
+.evaluation-table-scroll { max-width:100%; overflow:auto; }
+.evaluation-table-scroll table { min-width:760px; }
+@container (max-width: 1150px) {
+  .shared-filter-strip { display:grid !important; grid-template-columns:minmax(0,1fr) !important; }
+  .shared-filters,.evaluation-filters { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  .shared-filters .filter-group,.evaluation-filters .filter-group { min-width:0 !important; }
+  .home-main-grid,.caries-proposal-grid,.higiene-proposal-grid,.periodontal-proposal-grid,.otras-proposal-grid { grid-template-columns:minmax(0,1fr) !important; }
+  .eval9-card .evaluation-main-grid { grid-template-columns:minmax(0,1fr) !important; gap:16px !important; }
+  .eval9-card .evaluation-charts-panel { grid-template-rows:auto !important; padding:0 !important; }
+  .eval9-card .eval9-panel { height:auto !important; }
+}
+@container (max-width: 800px) {
+  .shared-filters,.evaluation-filters { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .otras-layout-v2-bottom,.periodontal-distributions-grid,.dental-pies-row,.proposal-social-panel { grid-template-columns:minmax(0,1fr) !important; }
+  .otras-layout-v2-top .lesion-grouped-plot { grid-template-columns:repeat(5,minmax(90px,1fr)) !important; gap:8px !important; overflow-x:auto !important; overflow-y:hidden !important; padding-bottom:12px !important; }
+  .otras-layout-v2-top .lesion-vbar-wrap { width:20px !important; flex-basis:20px !important; max-width:20px !important; }
+  .evaluation-unit-bar-row { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto !important; gap:8px !important; }
+  .evaluation-unit-name { white-space:normal !important; overflow-wrap:anywhere; text-overflow:clip !important; }
+}
+@container (max-width: 520px) {
+  .shared-filters,.evaluation-filters,.evaluation-top-kpis,.periodontal-epo-grid,.periodontal-reference-grid,.dental-index-row-three,.dental-index-row-two { grid-template-columns:minmax(0,1fr) !important; }
+  .shared-filters .clear-filters,.evaluation-filters .clear-filters { grid-column:auto !important; }
+  .shared-kpi { width:100% !important; min-width:0 !important; max-width:100% !important; }
+  .proposal-social-panel .social-left-column,.proposal-social-panel .social-right-column { min-width:0 !important; width:100% !important; transform:none !important; }
+  .proposal-social-panel .bar-row,.otras-layout-v2-diagnosticos .diagnostico-row { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto !important; gap:5px !important; }
+  .bar-label,.diagnostico-label { white-space:normal !important; overflow-wrap:anywhere; }
+  .hygiene-chart-row,.periodontal-chart-row,.periodontal-chart-row-centered,.proposal-pie-block,.caries-gravity-row { display:flex !important; flex-direction:column !important; align-items:center !important; gap:12px !important; }
+  .hygiene-chart-row > *, .periodontal-chart-row > *, .proposal-pie-block > *, .caries-gravity-row > * { max-width:100% !important; min-width:0 !important; }
+  .eval9-card .eval9-panel { padding:10px !important; }
+  .eval9-card .eval9-panel .eval9-score { grid-template-columns:minmax(0,1fr) !important; text-align:center !important; padding:12px !important; }
+  .eval9-card .evaluation-charts-panel { gap:16px !important; }
+  .evaluation-unit-bar-row { grid-template-columns:minmax(0,1fr) auto !important; }
+  .evaluation-unit-bar-row .evaluation-unit-name { grid-column:1/-1; }
+  .evaluation-unit-bar-row .evaluation-unit-track { min-width:0; }
+  .evaluation-table-heading { flex-wrap:wrap; }
+  .filter-group select,.clear-filters { min-height:44px !important; font-size:16px !important; }
+  .map-wrapper,.sivepab-map { max-width:100% !important; }
+}
+@media (max-width: 1100px) {
+  .app .top-header { height:auto !important; min-height:0 !important; flex-direction:column !important; gap:12px !important; padding:14px !important; }
+  .app .top-header-logos { display:flex !important; flex-wrap:wrap !important; justify-content:center !important; gap:12px !important; width:100% !important; }
+  .app .top-header-logos .logo-coordinacion,.app .top-header-logos .logo-vigilancia { width:clamp(65px,18vw,140px) !important; height:48px !important; }
+  .app .app-body { flex-direction:column !important; gap:0 !important; min-height:0 !important; }
+  .app .app-body .sidebar { width:100% !important; min-width:0 !important; min-height:0 !important; height:auto !important; }
+  .app .sidebar-menu { display:flex !important; flex-direction:row !important; overflow-x:auto !important; gap:8px !important; padding:10px !important; }
+  .app .sidebar-menu .menu-item { flex:0 0 150px !important; width:150px !important; margin:0 !important; min-height:64px !important; padding:8px !important; gap:7px !important; }
+  .app .sidebar-menu .menu-item img { width:32px !important; height:32px !important; }
+  .app .sidebar-menu .menu-item span { font-size:12px !important; }
+  .app .sidebar-source { display:block !important; margin:0 !important; padding:6px 12px 10px !important; }
+  .app .dashboard-content { width:100% !important; padding:14px !important; }
+}
+@media (max-width: 600px) {
+  .app .top-header-left { flex-direction:row !important; gap:12px !important; }
+  .app .top-header-left .logo-imss-bienestar { width:clamp(110px,36vw,180px) !important; height:50px !important; }
+  .app .top-header-left .top-header-title { text-align:left !important; align-items:flex-start !important; }
+  .app .top-header-title h1 { font-size:clamp(23px,6vw,32px) !important; }
+  .app .top-header-title p { font-size:12px !important; }
+  .app .dashboard-content { padding:8px !important; }
+  .app .sidebar-menu .menu-item { flex-basis:132px !important; width:132px !important; }
+}
+
 `}</style>
       <header className="top-header">
         <div className="top-header-left">
@@ -8819,7 +8893,7 @@ function DashboardApp({ onLogout }) {
                   <section style={{background:'#fff',padding:20,marginTop:18,borderRadius:12}}>
                     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}><h3>Cuestionarios por establecimiento de salud</h3><button type="button" disabled={!filasEval.length} onClick={descargarEvaluacion} style={{background:'#17483e',color:'#fff',padding:'10px 18px',border:0,borderRadius:6,cursor:'pointer'}}>Descargar Excel</button></div>
                     <p>{entidadEval || 'Todas las entidades'} · {periodoEval.startsWith('M') ? `Mes ${Number(mes)}` : `Trimestre ${trimestreIndicadoresActivo} acumulado`} · {filasEval.length} establecimientos</p>
-                    <div style={{overflow:'auto',maxHeight:420}}><table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}><thead><tr>{columnasEval.map(([label,key])=><th key={key} style={{position:'sticky',top:0,background:'#17483e',color:'#fff',padding:10,textAlign:'left'}}>{label}</th>)}</tr></thead><tbody>{filasEval.map((r,i)=><tr key={r.cvo} style={{background:i%2?'#f2f5f4':'#fff'}}>{columnasEval.map(([label,key],j)=><td key={key} style={{padding:9,borderBottom:'1px solid #ddd',textAlign:j<2?'left':'right'}}>{j<2?r[key]:r[key]==null?'NA':Number(r[key]).toLocaleString('es-MX')}</td>)}</tr>)}</tbody></table></div>
+                    <div className="evaluation-table-scroll" tabIndex={0} aria-label="Tabla de establecimientos, desplazamiento horizontal" style={{overflow:'auto',maxHeight:420}}><table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}><thead><tr>{columnasEval.map(([label,key])=><th key={key} style={{position:'sticky',top:0,background:'#17483e',color:'#fff',padding:10,textAlign:'left'}}>{label}</th>)}</tr></thead><tbody>{filasEval.map((r,i)=><tr key={r.cvo} style={{background:i%2?'#f2f5f4':'#fff'}}>{columnasEval.map(([label,key],j)=><td key={key} style={{padding:9,borderBottom:'1px solid #ddd',textAlign:j<2?'left':'right'}}>{j<2?r[key]:r[key]==null?'NA':Number(r[key]).toLocaleString('es-MX')}</td>)}</tr>)}</tbody></table></div>
                   </section>
 
                 </>
