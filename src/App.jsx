@@ -832,33 +832,7 @@ function claveEntidadComparacion(valor) {
 }
 
 function edadCoincide(valorEdad, filtroEdad) {
-  if (!filtroEdad) return true;
-
-  const valor = Number(valorEdad);
-
-  if (!Number.isFinite(valor)) return false;
-
-  const filtro = String(filtroEdad).trim();
-
-  if (filtro.endsWith('+')) {
-    const minimo = Number(filtro.slice(0, -1));
-    return Number.isFinite(minimo) && valor >= minimo;
-  }
-
-  if (filtro.includes('-')) {
-    const [minimo, maximo] = filtro
-      .split('-')
-      .map((item) => Number(item));
-
-    return (
-      Number.isFinite(minimo) &&
-      Number.isFinite(maximo) &&
-      valor >= minimo &&
-      valor <= maximo
-    );
-  }
-
-  return valor === Number(filtro);
+  return !filtroEdad || (valorEdad != null && Number(valorEdad) === Number(filtroEdad));
 }
 
 function hayEdadEnRango(edades, valor) {
@@ -885,105 +859,10 @@ function edadSeleccionadaDesde(valorEdad, minimo) {
   return Number.isFinite(exacta) && exacta >= minimo;
 }
 
-function construirGruposEdad(vista, edadesFuente) {
-  const edades = edadesFuente
-    .map((item) => Number(item))
-    .filter((item) => Number.isFinite(item))
-    .sort((a, b) => a - b);
-
-  const exactas = (inicio, fin) =>
-    edades
-      .filter((item) => item >= inicio && item <= fin)
-      .map((item) => ({
-        value: String(item),
-        label: `${item} años`,
-      }));
-
-  const opcion19 = edades.includes(19)
-    ? [{ value: '19', label: '19 años' }]
-    : [];
-
-  const rangosAdultos = [
-    ['20-24', '20 a 24 años'],
-    ['25-29', '25 a 29 años'],
-    ['30-34', '30 a 34 años'],
-    ['35-39', '35 a 39 años'],
-    ['40-44', '40 a 44 años'],
-    ['45-49', '45 a 49 años'],
-    ['50-54', '50 a 54 años'],
-    ['55-59', '55 a 59 años'],
-    ['60-64', '60 a 64 años'],
-    ['65-69', '65 a 69 años'],
-    ['70-74', '70 a 74 años'],
-    ['75-79', '75 a 79 años'],
-    ['80+', '80 y más'],
-  ]
-    .filter(([value]) => hayEdadEnRango(edades, value))
-    .map(([value, label]) => ({ value, label }));
-
-  if (vista === 'higiene') {
-    return [
-      {
-        label: 'Niñas, niños y adolescentes',
-        opciones: exactas(7, 18),
-      },
-      {
-        label: 'Adultos',
-        opciones: [
-          ...opcion19,
-          ...rangosAdultos,
-        ],
-      },
-    ].filter((grupo) => grupo.opciones.length > 0);
-  }
-
-  if (vista === 'periodontal') {
-    return [
-      {
-        label: 'Niñas, niños y adolescentes',
-        opciones: [
-          ...exactas(7, 14),
-          ...(hayEdadEnRango(edades, '15-19')
-            ? [{ value: '15-19', label: '15 a 19 años' }]
-            : []),
-        ],
-      },
-      {
-        label: 'Adultos',
-        opciones: rangosAdultos,
-      },
-    ].filter((grupo) => grupo.opciones.length > 0);
-  }
-
-  if (vista === 'caries') {
-    return [
-      {
-        label: 'Niñas, niños y adolescentes',
-        opciones: exactas(2, 18),
-      },
-      {
-        label: 'Adultos',
-        opciones: [
-          ...opcion19,
-          ...rangosAdultos,
-        ],
-      },
-    ].filter((grupo) => grupo.opciones.length > 0);
-  }
-
-  return [
-    {
-      label: 'Niñas, niños y adolescentes',
-      opciones: exactas(0, 18),
-    },
-    {
-      label: 'Adultos',
-      opciones: [
-        ...opcion19,
-        ...rangosAdultos,
-      ],
-    },
-  ].filter((grupo) => grupo.opciones.length > 0);
+function construirGruposEdad(vista, detalle) {
+  return [{ label: 'Grupos de edad', opciones: [...detalle]
+    .sort((a,b) => a.orden-b.orden)
+    .map(g => ({value: String(g.edad), label: g.etiqueta})) }];
 }
 
 function aTipoOracion(texto) {
@@ -1274,11 +1153,8 @@ function FilterStrip({
         </div>
 
         <div className="shared-kpi-label">
-          Cuestionarios
-          <br />
-          Registrados sin
-          <br />
-          inconsistencias
+          Cuestionarios registrados*
+          <small style={{display: "block", fontSize: "0.7rem", lineHeight: 1.2}}>*Se presenta la información correspondiente a los cuestionarios sin inconsistencias.</small>
         </div>
       </div>
     </div>
@@ -2569,11 +2445,11 @@ const AJUSTES_VISUALES_20260817 = `
   }
 
   .lesion-vbar.lt3 {
-    background: #a71f4d;
+    background: #235d53;
   }
 
   .lesion-vbar.gt3 {
-    background: #235d53;
+    background: #a71f4d;
   }
 
   .lesion-vbar-value {
@@ -5365,7 +5241,7 @@ function DashboardApp({ onLogout }) {
     }
   }, [vista, edad]);
 
-  const edades = catalogos?.filtros?.edades || [];
+  const edades = catalogos?.filtros?.edades_detalle || [];
   const meses = catalogos?.filtros?.meses || [];
   const trimestres = catalogos?.filtros?.trimestres || [];
   const unidadesCatalogo = catalogos?.filtros?.unidades || [];
@@ -5578,13 +5454,10 @@ function DashboardApp({ onLogout }) {
     () =>
       filtrarPorLlave(
         cariesData?.coreDecoded || [],
-        '',
-        '',
-        entidad,
-        unidad,
-        idsUnidadesEntidad
+        edad, mes, trimestre, mesCierreTrimestre,
+        entidad, unidad, idsUnidadesEntidad
       ),
-    [cariesData, entidad, unidad, idsUnidadesEntidad]
+    [cariesData, edad, mes, trimestre, mesCierreTrimestre, entidad, unidad, idsUnidadesEntidad]
   );
 
   // Edentulismo disponible para todas las edades y sensible al filtro de edad.
@@ -5758,11 +5631,8 @@ function DashboardApp({ onLogout }) {
     () =>
       filtrarPorLlave(
         periodontalData?.epoReferenciaDecoded || [],
-        '',
-        '',
-        entidad,
-        unidad,
-        idsUnidadesEntidad
+        '', '', '', null,
+        entidad, unidad, idsUnidadesEntidad
       ),
     [periodontalData, entidad, unidad, idsUnidadesEntidad]
   );
@@ -5870,14 +5740,6 @@ function DashboardApp({ onLogout }) {
         idsUnidadesEntidad
       ),
     [otrasData, edad, mes, trimestre, mesCierreTrimestre, entidad, unidad, idsUnidadesEntidad]
-  );
-
-  // Regla visual solicitada para gravedad de caries:
-  // desde los 6 años se muestra únicamente CPOD.
-  // La tarjeta cpod permanece visible, pero con guion (—).
-  const edadDesde6 = useMemo(
-    () => edadSeleccionadaDesde(edad, 6),
-    [edad]
   );
 
   const indicadoresCaries = useMemo(() => {
@@ -7932,9 +7794,7 @@ function DashboardApp({ onLogout }) {
 
                         <div className="proposal-index-card proposal-index-cpod caries-gravity-bullet">
                           <strong>
-                            {edadDesde6
-                              ? '—'
-                              : formatoNumero(indicadoresCaries.cpod)}
+                            {formatoNumero(indicadoresCaries.cpod)}
                           </strong>
                           <span>cpod</span>
                         </div>
@@ -8287,7 +8147,7 @@ function DashboardApp({ onLogout }) {
 
                     <div className="periodontal-distributions-grid">
                       <div className="periodontal-chart-block periodontal-probe-block">
-                        <h3>Índice Periodontal Comunitario (sonda OMS)</h3>
+                        <h3>Índice Periodontal Comunitario (sonda OMS) (n = {mostrarEntero(indicadoresPeriodontal.N)})</h3>
 
                         <div className="periodontal-chart-row periodontal-chart-row-centered">
                           <div className="periodontal-pie-wrap">
@@ -8325,7 +8185,7 @@ function DashboardApp({ onLogout }) {
                       </div>
 
                       <div className="periodontal-chart-block periodontal-probe-block">
-                        <h3>Evaluación con otro tipo de sonda</h3>
+                        <h3>Evaluación con otro tipo de sonda (n = {mostrarEntero(indicadoresPeriodontalSonda.N)})</h3>
 
                         <div className="periodontal-chart-row periodontal-chart-row-centered">
                           <div className="periodontal-pie-wrap">
@@ -8647,12 +8507,12 @@ function DashboardApp({ onLogout }) {
 
                             <div className="lesion-grouped-legend lesion-grouped-legend-bottom">
                               <span>
-                                <i style={{ background: '#a71f4d' }}></i>
+                                <i style={{ background: '#235d53' }}></i>
                                 Menos de 3 semanas
                               </span>
 
                               <span>
-                                <i style={{ background: '#235d53' }}></i>
+                                <i style={{ background: '#a71f4d' }}></i>
                                 Más de 3 semanas
                               </span>
                             </div>
