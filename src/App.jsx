@@ -5018,6 +5018,72 @@ const AJUSTES_VISUALES_20260817 = `
     }
   }
 
+
+  /* Corrección 4: panorama epidemiológico 1/3, módulo clínico 2/3.
+     Se conserva el comportamiento existente para pantallas menores. */
+  @media (min-width: 1451px) {
+    .caries-proposal-grid, .higiene-proposal-grid,
+    .periodontal-proposal-grid, .otras-proposal-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) !important;
+      align-items: start !important;
+    }
+    .caries-proposal-grid > article, .higiene-proposal-grid > article,
+    .periodontal-proposal-grid > article, .otras-proposal-grid > article {
+      min-width: 0 !important;
+    }
+    .social-panel.proposal-social-panel {
+      grid-template-columns: minmax(0, 1fr) !important;
+      padding: 12px !important;
+      gap: 12px !important;
+    }
+    .proposal-social-panel .social-left-column {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    .proposal-social-panel .proposal-summary-card {
+      min-width: 0 !important;
+      min-height: 108px !important;
+      margin: 0 !important;
+      padding: 8px 4px !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      gap: 4px !important;
+    }
+    .proposal-social-panel .generic-social-icon {
+      width: 42px !important; height: 42px !important;
+    }
+    .proposal-social-panel .social-icon-image {
+      width: 44px !important; height: 44px !important;
+    }
+    .proposal-social-panel .social-summary-copy { align-items: center !important; }
+    .proposal-social-panel .social-summary-copy strong { font-size: 23px !important; }
+    .proposal-social-panel .social-summary-copy > span {
+      font-size: 11px !important; text-align: center !important;
+      margin-top: 4px !important; overflow-wrap: anywhere;
+    }
+    .proposal-social-panel .proposal-sex-section {
+      grid-column: 1 / -1; margin: 4px 0 0 !important;
+    }
+    .proposal-social-panel .sex-chart-wrap {
+      grid-template-columns: minmax(0, 112px) minmax(0, 1fr) !important;
+      max-width: 270px; margin: 0 auto;
+    }
+    .proposal-social-panel .sex-pie { width: 108px !important; height: 108px !important; }
+    .proposal-social-panel .social-right-column { gap: 10px !important; transform: none !important; }
+    .proposal-social-panel .proposal-bars-section {
+      margin: 0 !important; padding: 10px !important; box-sizing: border-box;
+    }
+    .proposal-social-panel .proposal-bars-section > h3 { font-size: 14px !important; }
+    .proposal-social-panel .proposal-bars-section .horizontal-bars { gap: 6px !important; }
+    .proposal-social-panel .proposal-bars-section .bar-row {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 42px !important;
+      gap: 6px !important;
+    }
+    .proposal-social-panel .proposal-bars-section .bar-label { font-size: 11px !important; }
+    .proposal-social-panel .proposal-bars-section .bar-value { font-size: 11px !important; }
+  }
+
 `;
 
 function DashboardApp({ onLogout }) {
