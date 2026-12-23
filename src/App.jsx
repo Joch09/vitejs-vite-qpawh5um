@@ -8147,7 +8147,7 @@ function DashboardApp({ onLogout }) {
 
                     <div className="periodontal-distributions-grid">
                       <div className="periodontal-chart-block periodontal-probe-block">
-                        <h3>Índice Periodontal Comunitario (sonda OMS) (n = {mostrarEntero(indicadoresPeriodontal.N)})</h3>
+                        <h3>Índice Periodontal Comunitario (sonda OMS) (n = {Number(indicadoresPeriodontal.N || 0).toLocaleString('en-US')})</h3>
 
                         <div className="periodontal-chart-row periodontal-chart-row-centered">
                           <div className="periodontal-pie-wrap">
@@ -8185,7 +8185,7 @@ function DashboardApp({ onLogout }) {
                       </div>
 
                       <div className="periodontal-chart-block periodontal-probe-block">
-                        <h3>Evaluación con otro tipo de sonda (n = {mostrarEntero(indicadoresPeriodontalSonda.N)})</h3>
+                        <h3>Evaluación con otro tipo de sonda (n = {Number(indicadoresPeriodontalSonda.N || 0).toLocaleString('en-US')})</h3>
 
                         <div className="periodontal-chart-row periodontal-chart-row-centered">
                           <div className="periodontal-pie-wrap">
