@@ -52,6 +52,10 @@ const ACCESS_ACCOUNTS = [
     user: 'jonathan.loya',
     passwordSha256: '7162fccf4dbad5169f12d4f45cf34b04481ba51fd34967c5b86ce20258ba30b8',
   },
+  {
+    user: 'Esther.Martinez',
+    passwordSha256: '77843cee6d4f562aafb50b59bfede6b1b30094bc5a69cc143af627c0713bd682',
+  },
 ];
 
 const ACCESS_SESSION_KEY = 'sivepab_access_v1';
