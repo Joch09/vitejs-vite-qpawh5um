@@ -7967,7 +7967,7 @@ function DashboardApp({ onLogout }) {
                                   )}
                             </strong>
                             <span>
-                              de los usuarios de 18 años y más presentan edentulismo total
+                              reportaron edentulismo total
                             </span>
                           </div>
                         </div>
