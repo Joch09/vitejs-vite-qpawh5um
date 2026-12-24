@@ -8835,8 +8835,8 @@ function DashboardApp({ onLogout }) {
                         <div className="eval9-stack">
                           {[
                             ['Cobertura', 'cobertura', 'eval-wine', 'De las unidades centinela alcanzaron al menos el 50% de su meta de cuestionarios.'],
-                            ['Consistencia', 'consistencia', 'eval-gold', 'De los cuestionarios esperados se capturaron oportunamente en plataforma.'],
-                            ['Calidad', 'calidad', 'eval-gray', 'De los cuestionarios esperados se registraron sin inconsistencias.'],
+                            ['Consistencia', 'consistencia', 'eval-gold', 'De los cuestionarios registrados se capturaron oportunamente en plataforma.'],
+                            ['Calidad', 'calidad', 'eval-gray', 'De los cuestionarios registrados se registraron sin inconsistencias.'],
                           ].map(([titulo, campo, color, leyenda]) => (
                             <div key={campo} className={`evaluation-score-card eval9-score ${color}`}>
                               <div className="eval9-number"><span>{titulo}</span><strong>{indicadorOficialEvaluacion?.[campo] == null ? 'NA' : formatoPorcentaje(Number(indicadorOficialEvaluacion[campo]), 1)}</strong></div>
