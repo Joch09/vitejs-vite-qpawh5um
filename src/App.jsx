@@ -618,6 +618,12 @@ function porcentaje(n, N) {
   return (n / N) * 100;
 }
 
+function UniversoClinico({ texto, n }) {
+  return <div style={{ color: '#52615e', fontSize: '0.78rem', fontWeight: 400, lineHeight: 1.4, textAlign: 'center', margin: '4px 0 8px' }}>
+    {texto}{' '}(n = {Number.isFinite(n) ? n.toLocaleString('en-US') : 'NA'})
+  </div>;
+}
+
 function formatoNumero(valor, decimales = 2) {
   if (valor === null || valor === undefined || !Number.isFinite(valor)) {
     return '—';
@@ -5902,6 +5908,7 @@ function DashboardApp({ onLogout }) {
     );
 
     return {
+      cpodN, CPODN, frecuenciaN, edentParcialN, edentTotalN, libreN,
       cpod: cpodN > 0 ? cpodSum / cpodN : null,
       CPOD: CPODN > 0 ? CPODSum / CPODN : null,
       librePct: porcentaje(libreNume, libreN),
@@ -6061,6 +6068,7 @@ function DashboardApp({ onLogout }) {
   const indicadoresHigiene = useMemo(() => {
     const N = sumar(higieneCoreFiltrada, 'IHOS_N');
     const suma = sumar(higieneCoreFiltrada, 'IHOS_sum');
+    const validoN = sumar(higieneCoreFiltrada, 'IHOS_valido_N');
 
     const excelente = sumar(higieneCoreFiltrada, 'excelente');
     const buena = sumar(higieneCoreFiltrada, 'buena');
@@ -6069,7 +6077,8 @@ function DashboardApp({ onLogout }) {
 
     return {
       N,
-      media: N > 0 ? suma / N : null,
+      validoN,
+      media: validoN > 0 ? suma / validoN : null,
       excelentePct: porcentaje(excelente, N),
       buenaPct: porcentaje(buena, N),
       regularPct: porcentaje(regular, N),
@@ -7849,6 +7858,7 @@ function DashboardApp({ onLogout }) {
                     <div className="dental-pies-row">
                       <div className="proposal-pie-block">
                         <h3>Frecuencia de caries dental</h3>
+                        <UniversoClinico texto="Población elegible según dentición" n={indicadoresCaries.frecuenciaN} />
 
                         <div
                           className="proposal-solid-pie"
@@ -7888,6 +7898,7 @@ function DashboardApp({ onLogout }) {
 
                       <div className="proposal-pie-block edent-partial-block">
                         <h3>Frecuencia de edentulismo parcial</h3>
+                        <UniversoClinico texto="Población de 18 años y más" n={indicadoresCaries.edentParcialN} />
 
                         <div
                           className="proposal-solid-pie"
@@ -7924,11 +7935,12 @@ function DashboardApp({ onLogout }) {
                       <div className="caries-gravity-row">
                         <div className="caries-gravity-copy">
                           En pacientes con dentición permanente*:
+                          <UniversoClinico texto="Registros evaluables" n={indicadoresCaries.CPODN} />
                         </div>
 
                         <div className="proposal-index-card proposal-index-CPOD caries-gravity-bullet">
                           <strong>
-                            {formatoNumero(indicadoresCaries.CPOD)}
+                            {indicadoresCaries.CPOD == null ? '—' : formatoNumero(Math.trunc(indicadoresCaries.CPOD * 10) / 10, 1)}
                           </strong>
                           <span>CPOD</span>
                         </div>
@@ -7937,6 +7949,7 @@ function DashboardApp({ onLogout }) {
                       <div className="caries-gravity-row">
                         <div className="caries-gravity-copy">
                           En pacientes con dentición temporal:
+                          <UniversoClinico texto="Registros evaluables" n={indicadoresCaries.cpodN} />
                         </div>
 
                         <div className="proposal-index-card proposal-index-cpod caries-gravity-bullet">
@@ -8130,6 +8143,7 @@ function DashboardApp({ onLogout }) {
 
                   <article className="hygiene-state-panel">
                     <h2>Evaluación de la higiene bucal</h2>
+                    <UniversoClinico texto="Población de 6 años y más" n={indicadoresHigiene.N} />
 
                     <div className="hygiene-chart-block">
                       <h3>Clasificación del IHOS</h3>
@@ -8176,13 +8190,12 @@ function DashboardApp({ onLogout }) {
 
                     <div className="ihos-value-card">
                       <strong>
-                        {ihosEdadNoAplica ? 'NA' : formatoNumero(
-                          indicadoresHigiene.media,
-                          2
-                        )}
+                        {ihosEdadNoAplica ? 'NA' : indicadoresHigiene.media == null ? '—' : formatoNumero(Math.trunc(indicadoresHigiene.media * 10) / 10, 1)}
                       </strong>
                       <span>IHOS</span>
                     </div>
+
+                    <UniversoClinico texto="Registros con valor de IHOS válido" n={indicadoresHigiene.validoN} />
 
                     {ihosEdadSeis && (
                       <div className="caries-gravity-footnote">
@@ -8315,6 +8328,7 @@ function DashboardApp({ onLogout }) {
 
                   <article className="periodontal-state-panel">
                     <h2>Evaluación del estado periodontal</h2>
+                    <UniversoClinico texto="Población de 6 años y más" n={periodontalCoreFiltrado.every(row => row.periodontal_total != null && Number.isFinite(Number(row.periodontal_total))) ? sumar(periodontalCoreFiltrado, 'periodontal_total') : null} />
 
                     <div className="periodontal-distributions-grid">
                       <div className="periodontal-chart-block periodontal-probe-block">
@@ -8398,15 +8412,18 @@ function DashboardApp({ onLogout }) {
                       </div>
                     </div>
 
-                    {kpiSinInconsistencias != null && periodontalData?.coreDecoded && (() => {
-                      const total = Number(kpiSinInconsistencias);
+                    {periodontalData?.coreDecoded && (() => {
+                      const campos = ['periodontal_total', 'sin_metodo_N', 'ambos_metodos_N'];
+                      const faltanCampos = periodontalCoreFiltrado.some(row => campos.some(c => row[c] == null || !Number.isFinite(Number(row[c]))));
+                      const total = sumar(periodontalCoreFiltrado, 'periodontal_total');
                       const ipc = Number(indicadoresPeriodontal.N || 0);
                       const otra = Number(indicadoresPeriodontalSonda.N || 0);
-                      const sinMetodo = total - ipc - otra;
+                      const sinMetodo = sumar(periodontalCoreFiltrado, 'sin_metodo_N');
+                      const ambos = sumar(periodontalCoreFiltrado, 'ambos_metodos_N');
                       const fmt = (n) => n.toLocaleString('en-US');
                       return (
                         <p style={{ margin: '0 0 4px', padding: '8px 12px', borderTop: '1px solid #d8dedb', color: '#52615e', fontSize: '0.78rem', fontWeight: 400, lineHeight: 1.45, textAlign: 'left' }}>
-                          {sinMetodo < 0 ? 'Nota: los denominadores periodontales requieren revisión.' : total === 0 ? 'Nota: no hay cuestionarios para los filtros seleccionados.' : <>Nota: de los {fmt(total)} cuestionarios sin inconsistencias, {fmt(sinMetodo)} ({(100 * sinMetodo / total).toFixed(1)}%) no cuentan con información periodontal válida para ninguno de los dos métodos. Las poblaciones evaluadas son mutuamente excluyentes.</>}
+                          {faltanCampos || sinMetodo < 0 || ambos !== 0 || total !== ipc + otra + sinMetodo ? 'Nota: los denominadores periodontales requieren revisión.' : total === 0 ? 'Nota: no hay cuestionarios de personas de 6 años y más para los filtros seleccionados.' : <>Nota: de los {fmt(total)} cuestionarios sin inconsistencias correspondientes a personas de 6 años y más, {fmt(sinMetodo)} ({(Math.trunc(1000 * sinMetodo / total) / 10).toFixed(1)}%) no cuentan con información periodontal válida para ninguno de los dos métodos. Las poblaciones evaluadas son mutuamente excluyentes.</>}
                         </p>
                       );
                     })()}
@@ -8966,7 +8983,7 @@ function DashboardApp({ onLogout }) {
           )}
           {['inicio', 'caries', 'higiene', 'periodontal', 'otras'].includes(vista) && (
             <footer style={{ marginTop: '12px', color: '#52615e', fontSize: '0.75rem', fontWeight: 400, lineHeight: 1.4, textAlign: 'left' }}>
-              *Se presenta la información correspondiente a los cuestionarios sin inconsistencias.
+              {['caries', 'higiene', 'periodontal'].includes(vista) ? '*Los datos sociodemográficos corresponden al total de cuestionarios sin inconsistencias. Los indicadores clínicos consideran exclusivamente a la población que cumple con los criterios de elegibilidad de cada indicador.' : '*Se presenta la información correspondiente a los cuestionarios sin inconsistencias.'}
             </footer>
           )}
         </main>
