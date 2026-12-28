@@ -8131,17 +8131,24 @@ function DashboardApp({ onLogout }) {
                         <div className="hygiene-pie-wrap">
                           <div
                             className="hygiene-pie"
-                            style={higienePieStyle}
+                            style={edad === '0-1' ? {
+                              background: 'transparent',
+                              boxShadow: 'none',
+                              display: 'grid',
+                              placeItems: 'center',
+                            } : higienePieStyle}
                           >
-                            <PieLabels
-                              segmentos={higieneSegmentos}
-                              decimales={1}
-                            />
+                            {edad === '0-1' ? (
+                              <strong style={{ color: '#701039', fontSize: '1.8rem' }}
+                                aria-label="No aplica">NA</strong>
+                            ) : (
+                              <PieLabels segmentos={higieneSegmentos} decimales={1} />
+                            )}
                           </div>
                         </div>
 
                         <div className="hygiene-legend">
-                          {higieneSegmentos.map((item) => (
+                          {edad !== '0-1' && higieneSegmentos.map((item) => (
                             <div key={item.etiqueta}>
                               <i
                                 style={{
@@ -8162,13 +8169,21 @@ function DashboardApp({ onLogout }) {
 
                     <div className="ihos-value-card">
                       <strong>
-                        {formatoNumero(
+                        {edad === '0-1' ? 'NA' : formatoNumero(
                           indicadoresHigiene.media,
                           2
                         )}
                       </strong>
                       <span>IHOS</span>
                     </div>
+
+                    {edad === '2-6' && (
+                      <div className="caries-gravity-footnote">
+                        Nota: para el grupo de edad de 2 a 6 años, los resultados
+                        del IHOS corresponden exclusivamente a los niños de 6 años,
+                        debido a que este indicador se evalúa a partir de dicha edad.
+                      </div>
+                    )}
 
                     <div className="ihos-reference">
                       <strong>
