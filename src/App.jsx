@@ -5884,7 +5884,11 @@ function DashboardApp({ onLogout }) {
       'edent_n'
     );
 
-    const cariesPct = porcentaje(carNume, carN);
+    // Universos disjuntos: libre de caries (2–19) y caries adulta (20+).
+    // Para filtros mixtos se suman conteos, no porcentajes.
+    const frecuenciaN = carN + libreN;
+    const frecuenciaConCaries = carNume + (libreN - libreNume);
+    const cariesPct = porcentaje(frecuenciaConCaries, frecuenciaN);
     const edentParcialPct = porcentaje(
       edentParcialNume,
       edentParcialN
@@ -7845,7 +7849,7 @@ function DashboardApp({ onLogout }) {
                         >
                           <PieLabels
                             segmentos={cariesSegmentos}
-                            decimales={0}
+                            decimales={1}
                           />
                         </div>
 
@@ -7858,7 +7862,7 @@ function DashboardApp({ onLogout }) {
                               ></i>
                               <PieLegendText
                                 item={item}
-                                decimales={0}
+                                decimales={1}
                               />
                             </span>
                           ))}
@@ -7977,6 +7981,12 @@ function DashboardApp({ onLogout }) {
                       <div className="caries-gravity-footnote">
                         *Se incluyen personas a partir de los 6 años por el
                         inicio del recambio dentario.
+                      </div>
+                      <div className="caries-gravity-footnote">
+                        Nota: los indicadores de edentulismo parcial y total
+                        corresponden exclusivamente a la población adulta
+                        (18 años y más), debido a que su medición se relaciona
+                        con la pérdida de la dentición permanente.
                       </div>
                     </div>
                   </article>
