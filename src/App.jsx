@@ -6544,6 +6544,8 @@ function DashboardApp({ onLogout }) {
 
     const otraN = sumar(otrasCoreFiltrado, 'otra_N');
     const otran = sumar(otrasCoreFiltrado, 'otra_n');
+    const motivoN = sumar(otrasCoreFiltrado, 'motivo_N');
+    const motivon = sumar(otrasCoreFiltrado, 'motivo_n');
 
     return {
       lesionN,
@@ -6559,6 +6561,9 @@ function DashboardApp({ onLogout }) {
 
       otraN,
       otraPct: porcentaje(otran, otraN),
+
+      motivoN,
+      motivoPct: porcentaje(motivon, motivoN),
 
       sinLesion: Math.max(0, lesionN - lesionn),
       ulcera: sumar(otrasCoreFiltrado, 'ulcera'),
@@ -8785,6 +8790,17 @@ function DashboardApp({ onLogout }) {
                                 )}
                               </strong>
 
+                              <span className="otras-kpi-texto-inferior">
+                                de los usuarios
+                              </span>
+                            </div>
+                            <div className="otras-boceto-kpi otras-boceto-kpi-redaccion">
+                              <span className="otras-kpi-texto-superior">
+                                Acudieron para revisión odontológica o certificado médico
+                              </span>
+                              <strong>
+                                {formatoPorcentaje(indicadoresOtras.motivoPct, 1)}
+                              </strong>
                               <span className="otras-kpi-texto-inferior">
                                 de los usuarios
                               </span>
