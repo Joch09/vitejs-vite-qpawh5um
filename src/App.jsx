@@ -1202,6 +1202,7 @@ function EvaluationFilterStrip({
   limpiarFiltros,
   cuestionariosRegistrados,
   cuestionariosSinInconsistencias,
+  cuestionariosConInconsistencias,
   formatosEsperados,
 }) {
   const mostrarEntero = (valor) => {
@@ -1301,7 +1302,7 @@ function EvaluationFilterStrip({
         </button>
       </div>
 
-      <div className="evaluation-top-kpis">
+      <div className="evaluation-top-kpis" style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))'}}>
         <div className="evaluation-top-kpi evaluation-top-kpi-green">
           <div className="evaluation-top-kpi-value">
             {mostrarEntero(formatosEsperados)}
@@ -1335,6 +1336,18 @@ function EvaluationFilterStrip({
             Cuestionarios
             <br />
             registrados sin
+            <br />
+            inconsistencias
+          </div>
+        </div>
+        <div className="evaluation-top-kpi evaluation-top-kpi-green">
+          <div className="evaluation-top-kpi-value">
+            {mostrarEntero(cuestionariosConInconsistencias)}
+          </div>
+          <div className="evaluation-top-kpi-label">
+            Cuestionarios
+            <br />
+            registrados con
             <br />
             inconsistencias
           </div>
@@ -7246,7 +7259,7 @@ function DashboardApp({ onLogout }) {
   const ponderadoOficialEvaluacion = indicadorOficialEvaluacion?.evaluacion ?? null;
   const filasEval = useMemo(() => {
     if (!evaluacionData) return [];
-    return decodeColumnarDataset(evaluacionData.periodos_unidad).filter(r => r.periodo === periodoEval && (!entidadEval || claveEntidadComparacion(r.entidad) === claveEntidadComparacion(entidadEval)) && (!unidad || Number(r.cvo) === Number(unidad))).sort((a,b) => a.entidad.localeCompare(b.entidad,'es') || a.unidad.localeCompare(b.unidad,'es'));
+    return decodeColumnarDataset(evaluacionData.periodos_unidad).filter(r => r.periodo === periodoEval && (!entidadEval || claveEntidadComparacion(r.entidad) === claveEntidadComparacion(entidadEval)) && (!unidad || Number(r.cvo) === Number(unidad))).map(r => ({...r, con_inconsistencias: Number(r.registrados || 0) - Number(r.limpios || 0)})).sort((a,b) => a.entidad.localeCompare(b.entidad,'es') || a.unidad.localeCompare(b.unidad,'es'));
   }, [evaluacionData, periodoEval, entidadEval, unidad]);
   const porcentajeUnidad = (numerador, denominador) =>
     numerador != null && denominador != null &&
@@ -7257,10 +7270,10 @@ function DashboardApp({ onLogout }) {
     consistenciaIndividual: porcentajeUnidad(r.oportunos_evaluables, r.esperados),
     calidadIndividual: porcentajeUnidad(r.limpios_evaluables, r.esperados)
   }));
-  const columnasEval = [['Entidad','entidad'],['Establecimiento de salud','unidad'],['Cuestionarios registrados','registrados'],['Cuestionarios sin inconsistencias','limpios'],['Cuestionarios esperados','esperados'],['Cuestionarios capturados oportunamente','oportunos']];
+  const columnasEval = [['Entidad','entidad'],['Establecimiento de salud','unidad'],['Cuestionarios registrados','registrados'],['Cuestionarios sin inconsistencias','limpios'],['Cuestionarios con inconsistencias','con_inconsistencias'],['Cuestionarios esperados','esperados'],['Cuestionarios capturados oportunamente','oportunos']];
   const descargarEvaluacion = () => {
     const hoja = XLSX.utils.aoa_to_sheet([columnasEval.map(c=>c[0]), ...filasEval.map(r=>columnasEval.map(c=>r[c[1]] ?? null))]);
-    hoja['!cols'] = [24,55,24,30,24,32].map(wch=>({wch}));
+    hoja['!cols'] = [24,55,24,30,30,24,32].map(wch=>({wch}));
     const libro = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(libro,hoja,'Evaluación');
     XLSX.writeFile(libro,`SIVEPAB_Evaluacion_${periodoEval}.xlsx`);
   };
@@ -8897,6 +8910,9 @@ function DashboardApp({ onLogout }) {
                     }
                     cuestionariosSinInconsistencias={
                       filasEval.reduce((total,r)=>total+Number(r.limpios || 0),0)
+                    }
+                    cuestionariosConInconsistencias={
+                      filasEval.reduce((total,r)=>total+r.con_inconsistencias,0)
                     }
                     formatosEsperados={
                       filasEval.reduce((total,r)=>total+Number(r.esperados || 0),0)
