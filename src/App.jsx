@@ -7845,12 +7845,22 @@ function DashboardApp({ onLogout }) {
 
                         <div
                           className="proposal-solid-pie"
-                          style={pieStyle}
+                          style={indicadoresCaries.cariesPct === null ? {
+                            background: 'transparent',
+                            boxShadow: 'none',
+                            display: 'grid',
+                            placeItems: 'center',
+                          } : pieStyle}
                         >
-                          <PieLabels
-                            segmentos={cariesSegmentos}
-                            decimales={1}
-                          />
+                          {indicadoresCaries.cariesPct === null ? (
+                            <strong style={{ color: '#701039', fontSize: '1.8rem' }}
+                              aria-label="No aplica o sin datos evaluables">NA</strong>
+                          ) : (
+                            <PieLabels
+                              segmentos={cariesSegmentos}
+                              decimales={1}
+                            />
+                          )}
                         </div>
 
                         <div className="proposal-pie-legend">
