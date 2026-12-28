@@ -5378,6 +5378,13 @@ function DashboardApp({ onLogout }) {
     [vista, edades]
   );
 
+  // El valor del catálogo puede ser un código numérico, no la etiqueta visible.
+  const etiquetaEdadIHOS = String(gruposEdad.flatMap(g => g.opciones)
+    .find(item => String(item.value) === String(edad))?.label ?? edad)
+    .replace(/[\s]/g, '').replace(/[–—−]/g, '-');
+  const ihosEdadNoAplica = etiquetaEdadIHOS === '0-1';
+  const ihosEdadSeis = etiquetaEdadIHOS === '2-6';
+
   const valoresEdadPermitidos = useMemo(
     () =>
       new Set(
@@ -8131,14 +8138,14 @@ function DashboardApp({ onLogout }) {
                         <div className="hygiene-pie-wrap">
                           <div
                             className="hygiene-pie"
-                            style={edad === '0-1' ? {
+                            style={ihosEdadNoAplica ? {
                               background: 'transparent',
                               boxShadow: 'none',
                               display: 'grid',
                               placeItems: 'center',
                             } : higienePieStyle}
                           >
-                            {edad === '0-1' ? (
+                            {ihosEdadNoAplica ? (
                               <strong style={{ color: '#701039', fontSize: '1.8rem' }}
                                 aria-label="No aplica">NA</strong>
                             ) : (
@@ -8148,7 +8155,7 @@ function DashboardApp({ onLogout }) {
                         </div>
 
                         <div className="hygiene-legend">
-                          {edad !== '0-1' && higieneSegmentos.map((item) => (
+                          {!ihosEdadNoAplica && higieneSegmentos.map((item) => (
                             <div key={item.etiqueta}>
                               <i
                                 style={{
@@ -8169,7 +8176,7 @@ function DashboardApp({ onLogout }) {
 
                     <div className="ihos-value-card">
                       <strong>
-                        {edad === '0-1' ? 'NA' : formatoNumero(
+                        {ihosEdadNoAplica ? 'NA' : formatoNumero(
                           indicadoresHigiene.media,
                           2
                         )}
@@ -8177,7 +8184,7 @@ function DashboardApp({ onLogout }) {
                       <span>IHOS</span>
                     </div>
 
-                    {edad === '2-6' && (
+                    {ihosEdadSeis && (
                       <div className="caries-gravity-footnote">
                         Nota: para el grupo de edad de 2 a 6 años, los resultados
                         del IHOS corresponden exclusivamente a los niños de 6 años,
